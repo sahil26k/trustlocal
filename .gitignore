@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.js.map
+coverage/
+.env
+.env.local
+*.trustlocal-backup
+unpacked/
+spec_text.txt
+trustlocal-spec.docx

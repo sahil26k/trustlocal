@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pandoc --track-changes=all \"trustlocal-spec.docx\" -o spec.md)",
+      "Bash(python \"C:/Users/sahil/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/0cc6b33e-63ad-49c5-9e63-00b1bae7c3c7/1cc1e59e-f876-4c5c-88ef-3ac42baa1ef5/skills/docx/scripts/office/unpack.py\" \"trustlocal-spec.docx\" unpacked/)",
+      "Bash(pip install:*)",
+      "Bash(npm install:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run:*)",
+      "Bash(node dist/index.js --help)",
+      "Bash(node dist/index.js init --help)",
+      "Bash(node dist/index.js sync --help)",
+      "Bash(node dist/index.js status --help)",
+      "Bash(npm pack:*)",
+      "Bash(npm version:*)",
+      "Bash(node -e \"console.log\\(require\\(''./package.json''\\).version\\)\")",
+      "Bash(npm publish:*)"
+    ]
+  }
+}

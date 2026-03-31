@@ -1,0 +1,10 @@
+src/
+tests/
+*.test.ts
+tsconfig*.json
+.eslintrc.json
+.prettierrc
+vitest.config.ts
+coverage/
+.github/
+*.trustlocal-backup
