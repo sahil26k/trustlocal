@@ -19,6 +19,7 @@ import { readConfig } from '../config/trustlocal';
 import { getCertExpiry, CERT_FILENAME } from '../mkcert/generate';
 import { INJECTION_MARKER as NEXTJS_MARKER } from '../injectors/nextjs';
 import { INJECTION_MARKER as VITE_MARKER } from '../injectors/vite';
+import { INJECTION_MARKER as NUXT_MARKER } from '../injectors/nuxt';
 import { INJECTION_MARKER as NGINX_MARKER } from '../injectors/nginx';
 import { ENV_KEY } from '../injectors/express';
 import { frameworkDisplayName } from '../detector/framework';
@@ -53,6 +54,10 @@ async function fileContains(p: string, text: string): Promise<boolean> {
 function getInjectionMarker(framework: string): string {
   if (framework === 'nextjs') return NEXTJS_MARKER;
   if (framework === 'vite') return VITE_MARKER;
+  if (framework === 'astro') return VITE_MARKER;
+  if (framework === 'sveltekit') return VITE_MARKER;
+  if (framework === 'remix') return VITE_MARKER;
+  if (framework === 'nuxt') return NUXT_MARKER;
   if (framework === 'nginx') return NGINX_MARKER;
   return 'trustlocal:https';
 }
@@ -98,9 +103,9 @@ export async function runStatus(): Promise<void> {
   }
 
   // ── 3. Config injection check ─────────────────────────────────────────────
-  if (config.framework === 'express' || config.framework === 'plain') {
-    // Express/plain don't inject into a framework config file
-    statusLine('OK', 'Config injection', 'N/A (Express/plain — use .env)');
+  if (['express', 'fastify', 'nestjs', 'plain'].includes(config.framework)) {
+    // These frameworks don't inject into a config file — they use .env
+    statusLine('OK', 'Config injection', `N/A (${config.framework} — uses .env)`);
   } else {
     const configFile = config.configFiles[0];
     if (!configFile) {

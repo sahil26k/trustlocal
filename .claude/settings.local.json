@@ -15,7 +15,9 @@
       "Bash(npm pack:*)",
       "Bash(npm version:*)",
       "Bash(node -e \"console.log\\(require\\(''./package.json''\\).version\\)\")",
-      "Bash(npm publish:*)"
+      "Bash(npm publish:*)",
+      "Bash(node scripts/demo.mjs)",
+      "Bash(del \"C:\\\\Projects\\\\New Ideas\\\\trustlocal\\\\demo.tape\")"
     ]
   }
 }

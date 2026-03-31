@@ -1,6 +1,6 @@
 {
   "name": "trustlocal",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "description": "One command. HTTPS everywhere. Zero config.",
   "main": "dist/index.js",
   "bin": {
@@ -37,10 +37,17 @@
   "keywords": [
     "https",
     "ssl",
+    "tls",
     "localhost",
     "mkcert",
     "developer-tools",
-    "certificates"
+    "certificates",
+    "nextjs",
+    "vite",
+    "astro",
+    "sveltekit",
+    "nuxt",
+    "remix"
   ],
   "license": "MIT",
   "engines": {

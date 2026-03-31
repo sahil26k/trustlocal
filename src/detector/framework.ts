@@ -1,7 +1,7 @@
 import { readFile, access } from 'fs/promises';
 import { join } from 'path';
 
-export type Framework = 'nextjs' | 'vite' | 'express' | 'nginx' | 'plain';
+export type Framework = 'nextjs' | 'vite' | 'astro' | 'sveltekit' | 'nuxt' | 'remix' | 'fastify' | 'nestjs' | 'express' | 'nginx' | 'plain';
 
 export interface DetectionResult {
   framework: Framework;
@@ -63,6 +63,43 @@ export async function detectFramework(cwd: string): Promise<DetectionResult> {
     return { framework: 'nextjs', configFile: configFile ?? 'next.config.js' };
   }
 
+  // ── Nuxt (before Vite — Nuxt also has Vite) ────────────────────────────────
+  if (pkg && hasDependency(pkg, 'nuxt')) {
+    const configFile = await findFirstExisting(cwd, [
+      'nuxt.config.ts',
+      'nuxt.config.js',
+    ]);
+    return { framework: 'nuxt', configFile: configFile ?? 'nuxt.config.ts' };
+  }
+
+  // ── Remix (before Vite — Remix uses Vite internally) ──────────────────────
+  if (pkg && hasDependency(pkg, '@remix-run/dev')) {
+    const configFile = await findFirstExisting(cwd, [
+      'vite.config.ts',
+      'vite.config.js',
+    ]);
+    return { framework: 'remix', configFile: configFile ?? 'vite.config.ts' };
+  }
+
+  // ── SvelteKit (before Vite — SvelteKit uses Vite internally) ──────────────
+  if (pkg && hasDependency(pkg, '@sveltejs/kit')) {
+    const configFile = await findFirstExisting(cwd, [
+      'vite.config.ts',
+      'vite.config.js',
+    ]);
+    return { framework: 'sveltekit', configFile: configFile ?? 'vite.config.ts' };
+  }
+
+  // ── Astro (before Vite — Astro uses Vite internally) ──────────────────────
+  if (pkg && hasDependency(pkg, 'astro')) {
+    const configFile = await findFirstExisting(cwd, [
+      'astro.config.mjs',
+      'astro.config.ts',
+      'astro.config.js',
+    ]);
+    return { framework: 'astro', configFile: configFile ?? 'astro.config.mjs' };
+  }
+
   // ── Vite ──────────────────────────────────────────────────────────────────
   if (pkg && hasDependency(pkg, 'vite')) {
     const configFile = await findFirstExisting(cwd, [
@@ -72,6 +109,16 @@ export async function detectFramework(cwd: string): Promise<DetectionResult> {
       'vite.config.mjs',
     ]);
     return { framework: 'vite', configFile: configFile ?? 'vite.config.ts' };
+  }
+
+  // ── NestJS ─────────────────────────────────────────────────────────────────
+  if (pkg && hasDependency(pkg, '@nestjs/core')) {
+    return { framework: 'nestjs' };
+  }
+
+  // ── Fastify ────────────────────────────────────────────────────────────────
+  if (pkg && hasDependency(pkg, 'fastify')) {
+    return { framework: 'fastify' };
   }
 
   // ── Express / Node ─────────────────────────────────────────────────────────
@@ -99,6 +146,12 @@ export function frameworkDisplayName(framework: Framework): string {
   const names: Record<Framework, string> = {
     nextjs: 'Next.js',
     vite: 'Vite',
+    astro: 'Astro',
+    sveltekit: 'SvelteKit',
+    nuxt: 'Nuxt',
+    remix: 'Remix',
+    fastify: 'Fastify',
+    nestjs: 'NestJS',
     express: 'Express / Node',
     nginx: 'Nginx',
     plain: 'Plain (no framework detected)',

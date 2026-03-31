@@ -5,6 +5,9 @@
 [![npm version](https://img.shields.io/npm/v/trustlocal?color=brightgreen)](https://www.npmjs.com/package/trustlocal)
 [![npm downloads](https://img.shields.io/npm/dw/trustlocal)](https://www.npmjs.com/package/trustlocal)
 [![license](https://img.shields.io/npm/l/trustlocal)](LICENSE)
+[![node](https://img.shields.io/node/v/trustlocal)](https://nodejs.org)
+
+![trustlocal demo](assets/guide.gif)
 
 `trustlocal` automates local HTTPS for web development. It uses [mkcert](https://github.com/FiloSottile/mkcert) under the hood — installing it automatically if needed, generating browser-trusted certificates, and injecting the correct SSL config into your framework. Zero manual steps.
 
@@ -28,35 +31,21 @@ That's it.
 
 ---
 
-## What happens when you run it
+## Supported frameworks
 
-```
-npx trustlocal init
-
-  trustlocal init
-
-  →  Checking mkcert...
-  ✓  mkcert v1.4.4 found
-  →  Installing local CA (may prompt for sudo)...
-  ✓  Local CA registered
-  →  Detecting framework...
-  ✓  Detected: Next.js (next.config.ts)
-  Use Next.js? [Y/n/override] y
-  →  Generating certificates for: localhost, 127.0.0.1
-  →  Updating .gitignore...
-  ✓  .trustlocal/ added to .gitignore
-  ✓  Certificates generated → .trustlocal/
-  →  Injecting HTTPS config into next.config.ts...
-  ✓  Config updated
-  →  Updating .env...
-  ✓  NODE_EXTRA_CA_CERTS set
-
-  ✓  HTTPS is ready.
-  Start your dev server and open https://localhost on your configured port.
-
-  Teammates: run  npx trustlocal sync  to get HTTPS on their machines.
-  Cert expires: 2028-07-01
-```
+| Framework | Detected by | What gets configured |
+|---|---|---|
+| **Next.js** | `next` in `package.json` | `next.config.js/ts` — `experimental.https` block (or CLI flags for v15+) |
+| **Vite** | `vite` in `package.json` | `vite.config.js/ts` — `server.https` block |
+| **Astro** | `astro` in `package.json` | `astro.config.mjs` — `server.https` block |
+| **SvelteKit** | `@sveltejs/kit` in `package.json` | `vite.config.ts` — `server.https` block |
+| **Nuxt** | `nuxt` in `package.json` | `nuxt.config.ts` — `devServer.https` block |
+| **Remix** | `@remix-run/dev` in `package.json` | `vite.config.ts` — `server.https` block |
+| **Fastify** | `fastify` in `package.json` | `.env` — `NODE_EXTRA_CA_CERTS` + server snippet printed |
+| **NestJS** | `@nestjs/core` in `package.json` | `.env` — `NODE_EXTRA_CA_CERTS` + `main.ts` snippet printed |
+| **Express / Node** | `express` in deps or `server.js` present | `.env` — `NODE_EXTRA_CA_CERTS` + code snippet printed |
+| **Nginx** | `nginx.conf` in project root | `nginx.conf` — `ssl_certificate` directives injected |
+| **Plain** | fallback | Certs placed in `.trustlocal/`, manual wiring instructions printed |
 
 ---
 
@@ -119,15 +108,27 @@ Prints a coloured `OK / WARNING / ERROR` for each check:
 
 ---
 
-## Supported frameworks
+### `doctor` — diagnose issues
 
-| Framework | Detected by | What gets configured |
-|---|---|---|
-| **Next.js** | `next` in `package.json` | `next.config.js/ts` — `experimental.https` block |
-| **Vite** | `vite` in `package.json` | `vite.config.js/ts` — `server.https` block |
-| **Express / Node** | `express` in deps or `server.js` present | `.env` — `NODE_EXTRA_CA_CERTS` + code snippet printed |
-| **Nginx** | `nginx.conf` in project root | `nginx.conf` — `ssl_certificate` directives injected |
-| **Plain** | fallback | Certs placed in `.trustlocal/`, manual wiring instructions printed |
+```bash
+npx trustlocal doctor
+```
+
+10-point diagnostic that checks every component of your HTTPS setup and suggests a specific fix for each problem found. Run this if something isn't working.
+
+---
+
+### `remove` — clean uninstall
+
+```bash
+npx trustlocal remove
+```
+
+Removes everything trustlocal added: deletes the cert directory, strips HTTPS config from framework files, removes `NODE_EXTRA_CA_CERTS` from `.env`, cleans `.gitignore`, and deletes `trustlocal.json`.
+
+| Flag | Description |
+|---|---|
+| `--yes` | Skip the confirmation prompt |
 
 ---
 

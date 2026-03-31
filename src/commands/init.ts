@@ -29,7 +29,11 @@ import { generateCerts, installCA, getCertExpiry, CERT_FILENAME } from '../mkcer
 import { readConfig, writeConfig, buildConfig, CERT_DIR } from '../config/trustlocal';
 import { injectNextjs } from '../injectors/nextjs';
 import { injectVite } from '../injectors/vite';
+import { injectAstro } from '../injectors/astro';
+import { injectNuxt } from '../injectors/nuxt';
 import { injectExpress, printExpressSnippet } from '../injectors/express';
+import { injectFastify, printFastifySnippet } from '../injectors/fastify';
+import { injectNestjs, printNestjsSnippet } from '../injectors/nestjs';
 import { injectNginx } from '../injectors/nginx';
 import { printPlainInstructions } from '../injectors/plain';
 import { getMkcertCARoot } from '../mkcert/check';
@@ -125,6 +129,43 @@ async function runInjector(
       }
       break;
     }
+    case 'astro': {
+      const configPath = join(cwd, configFile ?? 'astro.config.mjs');
+      const result = await injectAstro(configPath);
+      if (result.alreadyConfigured) logger.warn('HTTPS already configured in Astro config — skipping injection.');
+      else logger.success(`Config updated${result.created ? ' (new file created)' : ''}`);
+      break;
+    }
+    case 'sveltekit':
+    case 'remix': {
+      const defaultConfig = 'vite.config.ts';
+      const configPath = join(cwd, configFile ?? defaultConfig);
+      const result = await injectVite(configPath);
+      if (result.alreadyConfigured) logger.warn('HTTPS already configured in Vite config — skipping injection.');
+      else logger.success(`Config updated${result.created ? ' (new file created)' : ''}`);
+      break;
+    }
+    case 'nuxt': {
+      const configPath = join(cwd, configFile ?? 'nuxt.config.ts');
+      const result = await injectNuxt(configPath);
+      if (result.alreadyConfigured) logger.warn('HTTPS already configured in Nuxt config — skipping injection.');
+      else logger.success(`Config updated${result.created ? ' (new file created)' : ''}`);
+      break;
+    }
+    case 'fastify': {
+      const envPath = join(cwd, '.env');
+      await injectFastify(envPath, caRootPem);
+      logger.success('NODE_EXTRA_CA_CERTS set in .env');
+      printFastifySnippet(CERT_DIR);
+      break;
+    }
+    case 'nestjs': {
+      const envPath = join(cwd, '.env');
+      await injectNestjs(envPath, caRootPem);
+      logger.success('NODE_EXTRA_CA_CERTS set in .env');
+      printNestjsSnippet(CERT_DIR);
+      break;
+    }
     case 'express': {
       const envPath = join(cwd, '.env');
       await injectExpress(envPath, caRootPem);
@@ -203,6 +244,12 @@ export async function runInit(options: InitOptions = {}): Promise<void> {
     const overrides: Record<string, Framework> = {
       nextjs: 'nextjs', next: 'nextjs',
       vite: 'vite',
+      astro: 'astro',
+      sveltekit: 'sveltekit', svelte: 'sveltekit',
+      nuxt: 'nuxt',
+      remix: 'remix',
+      fastify: 'fastify',
+      nestjs: 'nestjs', nest: 'nestjs',
       express: 'express', node: 'express',
       nginx: 'nginx',
       plain: 'plain',

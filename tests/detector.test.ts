@@ -110,4 +110,86 @@ describe('detectFramework', () => {
     const result = await detectFramework(tmpDir);
     expect(result.framework).toBe('nextjs');
   });
+
+  it('detects Astro from dependencies', async () => {
+    await writeJson(tmpDir, 'package.json', { dependencies: { astro: '4.0.0' } });
+    const result = await detectFramework(tmpDir);
+    expect(result.framework).toBe('astro');
+  });
+
+  it('detects Astro config file when present', async () => {
+    await writeJson(tmpDir, 'package.json', { dependencies: { astro: '4.0.0' } });
+    await writeFile(join(tmpDir, 'astro.config.mjs'), '', 'utf-8');
+    const result = await detectFramework(tmpDir);
+    expect(result.framework).toBe('astro');
+    expect(result.configFile).toBe('astro.config.mjs');
+  });
+
+  it('defaults to astro.config.mjs when no config file exists for Astro', async () => {
+    await writeJson(tmpDir, 'package.json', { dependencies: { astro: '4.0.0' } });
+    const result = await detectFramework(tmpDir);
+    expect(result.configFile).toBe('astro.config.mjs');
+  });
+
+  it('detects SvelteKit from @sveltejs/kit dependency', async () => {
+    await writeJson(tmpDir, 'package.json', { devDependencies: { '@sveltejs/kit': '2.0.0' } });
+    const result = await detectFramework(tmpDir);
+    expect(result.framework).toBe('sveltekit');
+  });
+
+  it('detects Nuxt from nuxt dependency', async () => {
+    await writeJson(tmpDir, 'package.json', { dependencies: { nuxt: '3.0.0' } });
+    const result = await detectFramework(tmpDir);
+    expect(result.framework).toBe('nuxt');
+  });
+
+  it('detects Nuxt config file when present', async () => {
+    await writeJson(tmpDir, 'package.json', { dependencies: { nuxt: '3.0.0' } });
+    await writeFile(join(tmpDir, 'nuxt.config.ts'), '', 'utf-8');
+    const result = await detectFramework(tmpDir);
+    expect(result.framework).toBe('nuxt');
+    expect(result.configFile).toBe('nuxt.config.ts');
+  });
+
+  it('detects Remix from @remix-run/dev dependency', async () => {
+    await writeJson(tmpDir, 'package.json', { devDependencies: { '@remix-run/dev': '2.0.0' } });
+    const result = await detectFramework(tmpDir);
+    expect(result.framework).toBe('remix');
+  });
+
+  it('detects Fastify from fastify dependency', async () => {
+    await writeJson(tmpDir, 'package.json', { dependencies: { fastify: '4.0.0' } });
+    const result = await detectFramework(tmpDir);
+    expect(result.framework).toBe('fastify');
+  });
+
+  it('detects NestJS from @nestjs/core dependency', async () => {
+    await writeJson(tmpDir, 'package.json', { dependencies: { '@nestjs/core': '10.0.0' } });
+    const result = await detectFramework(tmpDir);
+    expect(result.framework).toBe('nestjs');
+  });
+
+  it('Nuxt takes priority over Vite when both are present', async () => {
+    await writeJson(tmpDir, 'package.json', {
+      dependencies: { nuxt: '3.0.0', vite: '5.0.0' },
+    });
+    const result = await detectFramework(tmpDir);
+    expect(result.framework).toBe('nuxt');
+  });
+
+  it('SvelteKit takes priority over Vite when both are present', async () => {
+    await writeJson(tmpDir, 'package.json', {
+      dependencies: { '@sveltejs/kit': '2.0.0', vite: '5.0.0' },
+    });
+    const result = await detectFramework(tmpDir);
+    expect(result.framework).toBe('sveltekit');
+  });
+
+  it('Astro takes priority over Vite when both are present', async () => {
+    await writeJson(tmpDir, 'package.json', {
+      dependencies: { astro: '4.0.0', vite: '5.0.0' },
+    });
+    const result = await detectFramework(tmpDir);
+    expect(result.framework).toBe('astro');
+  });
 });

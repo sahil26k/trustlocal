@@ -20,7 +20,11 @@ import { installMkcert } from '../mkcert/install';
 import { generateCerts, installCA } from '../mkcert/generate';
 import { injectNextjs } from '../injectors/nextjs';
 import { injectVite } from '../injectors/vite';
+import { injectAstro } from '../injectors/astro';
+import { injectNuxt } from '../injectors/nuxt';
 import { injectExpress, printExpressSnippet } from '../injectors/express';
+import { injectFastify, printFastifySnippet } from '../injectors/fastify';
+import { injectNestjs, printNestjsSnippet } from '../injectors/nestjs';
 import { injectNginx } from '../injectors/nginx';
 import { printPlainInstructions } from '../injectors/plain';
 import type { Framework } from '../detector/framework';
@@ -55,6 +59,32 @@ async function runInjector(
       if (!result.alreadyConfigured) logger.success('Vite config updated');
       break;
     }
+    case 'astro': {
+      const result = await injectAstro(join(cwd, configFile ?? 'astro.config.mjs'));
+      if (!result.alreadyConfigured) logger.success('Astro config updated');
+      break;
+    }
+    case 'sveltekit':
+    case 'remix': {
+      const result = await injectVite(join(cwd, configFile ?? 'vite.config.ts'));
+      if (!result.alreadyConfigured) logger.success('Vite config updated');
+      break;
+    }
+    case 'nuxt': {
+      const result = await injectNuxt(join(cwd, configFile ?? 'nuxt.config.ts'));
+      if (!result.alreadyConfigured) logger.success('Nuxt config updated');
+      break;
+    }
+    case 'fastify':
+      await injectFastify(join(cwd, '.env'), caRootPem);
+      logger.success('NODE_EXTRA_CA_CERTS set in .env');
+      printFastifySnippet('.trustlocal');
+      break;
+    case 'nestjs':
+      await injectNestjs(join(cwd, '.env'), caRootPem);
+      logger.success('NODE_EXTRA_CA_CERTS set in .env');
+      printNestjsSnippet('.trustlocal');
+      break;
     case 'express':
       await injectExpress(join(cwd, '.env'), caRootPem);
       logger.success('NODE_EXTRA_CA_CERTS set in .env');

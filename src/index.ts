@@ -10,6 +10,8 @@ import { runInit } from './commands/init';
 import { runSync } from './commands/sync';
 import { runRenew } from './commands/renew';
 import { runStatus } from './commands/status';
+import { runRemove } from './commands/remove';
+import { runDoctor } from './commands/doctor';
 
 const program = new Command();
 
@@ -74,6 +76,30 @@ program
   )
   .action(async () => {
     await runStatus().catch(handleError);
+  });
+
+// ── remove ────────────────────────────────────────────────────────────────────
+program
+  .command('remove')
+  .description(
+    'Remove all trustlocal HTTPS config from this project.\n' +
+    '  Deletes certificates, removes config injections, cleans up .env and .gitignore.'
+  )
+  .option('--yes', 'Skip confirmation prompt')
+  .action(async (opts: { yes?: boolean }) => {
+    await runRemove({ yes: opts.yes }).catch(handleError);
+  });
+
+// ── doctor ────────────────────────────────────────────────────────────────────
+program
+  .command('doctor')
+  .description(
+    'Run diagnostics on your trustlocal setup.\n' +
+    '  Checks mkcert, certificates, config injection, .env, and .gitignore.\n' +
+    '  Suggests fixes for any issues found.'
+  )
+  .action(async () => {
+    await runDoctor().catch(handleError);
   });
 
 function handleError(err: unknown): void {

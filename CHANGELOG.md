@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] — 2026-04-01
+
+### Added
+- **6 new frameworks**: Astro, SvelteKit, Nuxt, Remix, Fastify, NestJS — now covers ~90% of the modern JS ecosystem
+- **`trustlocal remove`** — cleanly uninstalls everything trustlocal added (certs, config injections, `.env` entries, `.gitignore` entries). Supports `--yes` to skip confirmation
+- **`trustlocal doctor`** — 10-point diagnostic that checks Node version, mkcert install, local CA trust, cert files, cert expiry, config injection, `NODE_EXTRA_CA_CERTS`, `.gitignore`, and openssl. Suggests a fix for each issue found
+
+### Changed
+- Framework detection now correctly prioritises Vite-based frameworks (Nuxt, Remix, SvelteKit, Astro) over bare Vite
+- `status` command now marks Fastify and NestJS as "uses .env" (same as Express) instead of warning about missing config injection
+
 ## [0.1.5] — 2026-03-31
 
 ### Fixed
